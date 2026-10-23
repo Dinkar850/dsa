@@ -713,3 +713,51 @@ public:
     }
 };
 ```
+
+## Largest BST in a BT
+
+- Brute force: Run validate BST through each node as root, if yes, pass to another function that calculates the total nodes in the tree: TC would be O(n squared)
+
+- Optimal approach is to move from bottom to top.
+  - function def will be vector<int>(Node\* root) that returns a vector {size, maxi, mini}
+  - For a single node (leaf nodes) we will return (1, val, val)
+  - For empty return (0, INT_MIN, INT_MAX)
+  - Cases will be:
+    - First we will check if root -> val is greater than the max returned from left and less than the min returned from right
+    - If yes then that root is also a part of BST, we return size_left + size_right + 1
+    - If no then anything beyond that node should not be counted as a BST
+    - Hence we return something so that the above nodes are never able to treat them as BST, we return (max(size_l, size_r), INT_MAX, INT_MIN)
+    - returning int_max ensures that node value is always less than max so never counted as bst, same for int_min... and the size is max of left and right valid bst
+
+```cpp
+
+class Solution {
+    // structure: {size, max, min}
+    vector<int> solve(Node* root) {
+        if(!root) return {0, INT_MIN, INT_MAX};
+
+        // post order traversal to traverse in left and right first
+        auto lefti = solve(root -> left);
+        auto righti = solve(root -> right);
+
+        // for valid bst
+        if(root -> data > lefti[1] && root -> data < righti[2]) {
+            int retmaxi = max(root -> data, max(lefti[1], righti[1]));
+            int retmini = min(root -> data, min(lefti[2], righti[2]));
+
+            // count the root in the bst size, return the max and minimum of all 3(left, rihgt, root)
+            return {lefti[0] + righti[0] + 1, retmaxi, retmini};
+        }
+
+        // impossible max min in case no valid bst beyond given root, return largest size from left, right until now
+        return {max(lefti[0], righti[0]), INT_MAX, INT_MIN};
+    }
+  public:
+    int largestBst(Node *root) {
+        // code here
+
+        return solve(root)[0];
+
+    }
+};
+```
