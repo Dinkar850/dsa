@@ -42,3 +42,62 @@ int firstMissingPositive(vector<int>& nums) {
 
 }
 ```
+
+## 23.10.2026
+
+## Count Inversions - GFG Practice
+
+- Task is to count pairs in an array where nums[i] > nums[j] for i not equal to j, and i < j
+- Brute force is O(n square), super easy
+- But for most optimal - O(nlogn) approach, use a merge sort based approach where we use the logic that: we have both arrays from l to mid and mid + 1 to h as sorted... any number in the second array if is less than a number in the first arrya, that means it will be less than all numbers from l to mid as l was the least number in the first array.
+- So when we reach a situation where nums[l] > nums[r], that means for all numbers from l to mid, that is mid - l + 1 will be added to answer, and after adding perform normal merge sort and return the array
+
+```cpp
+class Solution {
+    int mergeSort(int l, int h, vector<int>&arr) {
+        if(l >= h) return 0;
+        int ans = 0;
+        int mid = l + (h - l) / 2;
+        ans += mergeSort(l, mid, arr);
+        ans += mergeSort(mid + 1, h, arr);
+
+        int i = l, j = mid + 1;
+        vector<int> temp;
+
+        while(i <= mid && j <= h) {
+            if(arr[i] > arr[j]) {
+                ans += (mid - i + 1);
+                temp.push_back(arr[j]);
+                j++;
+            } else {
+                temp.push_back(arr[i]);
+                i++;
+            }
+        }
+
+        while(i <= mid) {
+            temp.push_back(arr[i++]);
+        }
+
+        while(j <= h) {
+            temp.push_back(arr[j++]);
+        }
+
+        i = l;
+        int k = 0;
+
+        while(i <= h) {
+            arr[i++] = temp[k++];
+        }
+
+        return ans;
+    }
+  public:
+    int inversionCount(vector<int> &arr) {
+        // code here
+        int n = arr.size();
+
+        return mergeSort(0, n - 1, arr);
+    }
+};
+```
