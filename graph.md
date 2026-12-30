@@ -66,6 +66,109 @@ class DisjointSet {
 - bfs: Kahn's Algo: use an indegree array, push into queue nodes with 0 indegree, then normal bfs
 - in a cyclic graph, topo sort in dfs gives a normal dfs traversal and if edges are reversed in bfs, then it gives eventual safe states
 
+- An extremely good and standard problem on Topo sort like algorithm (Kahn's) for undirected graph using boundary wise traversal: Minimum Height Trees. Problem: <a href="https://leetcode.com/problems/minimum-height-trees/">Leetcode</a>
+
+```cpp
+class Solution {
+public:
+    vector<int> findMinHeightTrees(int n, vector<vector<int>>& edges) {
+        // Key Observations:
+            // - Look for central nodes or middle nodes as leaf nodes will always give a larger height (leaf to leaf > middle to leaf)
+            // - There will be either one or two nodes in the answer (by observation)
+
+        // To find the central nodes: We will be starting from leaf and will try to move towards the center, we will do this by starting from nodes of indegree 1 and traversing their neighbours and keep reducing their indegree, this way we move towards the center of the graph
+
+        // Topological sort like algorithm in an undirected graph for indegree = 1
+        // Using level wise Kahn's algorithm and checking for indegree = 1 instead of 0
+        // Using level wise and not conventional Kahn because:
+        // Consider example number 1, suppose we only do a check that while(q.size() > 2) and initially our queue contains the nodes 0, 2 and 3 as their indegree is 1
+        // We remove 0 first, nothing gets inserted as 1 has indegree = 2 still, now 2 gets removed and now 1 has an indegree of 1; seeing that you quickly insert 1 as it satisfies the check indegree[node] == 1, but the whole level was not traversed yet, the node 3 was not processed but before that only you inserted 1 and now queue has the size 2 and you stop and return this.... This will give a wrong answer
+
+        // Hence we need to traverse layer by layer or level by level, one boundary at a time and so we need this approach:
+        // traverse till n is greater than 2, that is while(n > 2), now take the q's size, reduce n by that size as we will be traversing the boundary, now process that boundary by while(size--), push all nodes inside queue whose indegree is 1 after removing the processed nodes.
+        // One observation: At 3's turn, node  valued as 1 will have indegree as 0 now (after removal of 3), so it would not be inserted again (first inserted after node valued 2 was removed); thats the beauty of this approach
+
+        // All nodes left in the queue will then be the answer, TC: O(V + E); BF: O(V * (V + E))
+
+        vector<vector<int>> adj(n);
+
+        vector<int> indeg(n);
+
+        for(auto i: edges) {
+            int u = i[0];
+            int v = i[1];
+
+            adj[u].push_back(v);
+            adj[v].push_back(u);
+
+            indeg[u]++;
+            indeg[v]++;
+        }
+
+        queue<int> q;
+
+        for(int i = 0; i < n; i++) {
+            if(indeg[i] == 1) q.push(i);
+        }
+
+
+        while(n > 2) {
+            int size = q.size();
+            n -= size;
+
+            while(size--) {
+                int node = q.front();
+                q.pop();
+
+                for(int it: adj[node]) {
+                    indeg[it]--;
+                    if(indeg[it] == 1) q.push(it);
+                }
+            }
+        }
+
+        vector<int> res;
+        while(!q.empty()) {
+            int node = q.front();
+            q.pop();
+
+            res.push_back(node);
+        }
+
+        if(res.empty()) return {0};
+        return res;
+    }
+};
+```
+
+## Bipartite Graph
+
+```cpp
+class Solution {
+    bool dfs(int node, vector<int> &colors, vector<vector<int>>& graph) {
+        for(int it: graph[node]) {
+            if(colors[it] == -1) {
+                colors[it] = !colors[node];
+                if(!dfs(it, colors, graph)) return false;
+            } 
+            else if (colors[it] == colors[node]) return false;
+        }
+        return true;
+    }
+public:
+    bool isBipartite(vector<vector<int>>& graph) {
+        vector<int> colors(graph.size(), -1);
+        for(int i = 0; i < graph.size(); i++) {
+            if(colors[i] == -1) {
+                colors[i] = 0;
+                if(!dfs(i, colors, graph)) return false; 
+            }
+        }
+        return true;
+    }
+};
+```
+
 ## Cycle detection in undirected graph: (BFS)
 
 - well keep doing bfs by storing node and parent in the queue, if you encuonter an adjacent node that is already visited and is not the parent, then there is a cycle.
@@ -74,7 +177,43 @@ class DisjointSet {
 
 - pass the parent also with node, initially start with {src, -1}. then again for each adjacent node of the traversing node, check if the adjacent node is already visited and is not the parent, then there is a cycle.
 
-## Cycle detection in directed graph: (DFS)
+```cpp
+class Solution {
+    bool dfs(int node, int par, vector<int>&vis, vector<vector<int>>&adj) {
+        vis[node] = 1;
+        
+        for(auto it: adj[node]) {
+            if(!vis[it]) {
+                if(dfs(it, node, vis, adj)) return true;
+            }
+            // Make sure this is else if and par != -1 is not included in the condition ( as you memorised this wrongly)
+            else if( it != par) return true;
+        }
+        
+        return false;
+    }
+  public:
+    bool isCycle(vector<vector<int>>& adj) {
+        // Code here
+        int n  = adj.size();
+        vector<int> vis(n);
+        for(int i = 0; i < n; i++) {
+            if(!vis[i]) {
+                if(dfs(i, -1, vis, adj)) return true;
+            }
+        }
+        
+        return false;
+        
+        
+    }
+};
+```
+
+- Related Problems:
+- Check if Graph is a Tree: no cycle + all nodes visited in single DFS
+
+## Cycle detection in directed graph: (DFS) [Prefer using Kahn]
 
 - use 0, 1, and 2 values in the visited array
 - 0: not visited
@@ -190,6 +329,9 @@ public:
 
 - Djikstra's + BFS on answer to skip unnecessary path explorations: https://leetcode.com/problems/network-recovery-pathways/submissions/2059254647/?envType=daily-question&envId=2026-07-034
 
+- Longest Cycle in a Special Graph - GFG (BFS + Tracking)
+- 
+
 ## Djisktra using other DS:
 
 - each one has {weight, node} to be pushed.
@@ -223,6 +365,183 @@ if(dist[it.first] > d + it.second) {
 - you'll have the answer
 - trick is having parent array
 
+## Eulerian Path, Eulerian Circuits, Eulerian Graphs, Semi-Euleran Graphs
+
+- **Eulerian Path**: A path that visits **all edges** and **exactly once**.
+<img src="assets/ep_example.png">
+- **Eulerian Circuit**: A Eulerian Path that starts and ends at the same node
+
+### Properties of EP and EC in undirected graph:
+- We need to be careful while choosing the node leading to EP
+- If a graph has EC, every node will lead to an EC
+- For an EP or EC, all vertices with non zero degrees should belong to one single connected component, all other components must have nodes with 0 degreesonly (if you connect those two separate nodes then it would no longer be eulerian, no ep, no ec)
+<img src="assets/ep_diff_components.png" />
+
+- EC: All nodes have even degrees (oddDegNodes = 0)
+<img src="assets/ec_degree_relation.png">
+
+- EP: At max 2 nodes can have odd degrees (oddDegNodes == 2) and those nodes will be start and end nodes of the Eulerian Path. (If we connect an edgebetween the start and end too then all nodes will have even degree and it will become an EC)
+- A graph that has EC is called Eulerian Graph (oddDegNodes = 0)
+- A graph that has EP not Ec is Semi-Eulerian (oddDegNodes == 2)
+- A graph without Ec or EP is called non-Eulerian (oddDegNodes > 2)
+
+### Detecting Ep and Ec in undirected graphs
+- First check whether the graph isConnected, that is whether all non zero nodes are into one single connected component, if not then defintiely not Eulerian
+- Next count the odd degree nodes, if 0, its Eulerian, if 2 Semi and if more than 2, non eulerian
+    
+```cpp
+class Solution {
+    bool isConnected(vector<vector<int>> &adj) {
+        int n = adj.size();
+        
+        // Take any node with non zero degree
+        int source;
+        for(int i = 0; i < n; i++) {
+            if(adj[i].size() != 0) {
+                source = i;
+                break;
+            }
+        }
+        
+        // Run DFS and mark all nodes visited in one traversal
+        vector<int> vis(n);
+        
+        dfs(source, vis, adj);
+        
+        // check that all non visited nodes have degree 0, if not then return false
+        for(int i = 0; i < n; i++) {
+            if(!vis[i] && adj[i].size() != 0) return false;
+        }
+        
+        return true;
+    }
+    
+    void dfs(int source, vector<int>&vis, vector<vector<int>> &adj) {
+        vis[source] = 1;
+        
+        for(int it: adj[source]) {
+            if(!vis[it]) dfs(it, vis, adj);
+        }
+        
+        return;
+    }
+  public:
+    int isEulerCircuit(vector<vector<int>>& adj) {
+        // code here
+        // If multiple components then the graph with non connected nodes should all have degree 0
+        // EC: all even degree nodes [return 2]
+        // EP in an undirected graph: at max 2 nodes with degree odd [return 1] else [return 0]
+        if(!isConnected(adj)) return false;
+        
+        int oddDeg = 0;
+        int n= adj.size();
+        for(int i = 0; i < n; i++) {
+            if(adj[i].size() & 1) oddDeg++;
+        }
+        
+        if(!oddDeg) return 2;
+        else if(oddDeg == 2) return 1;
+        return 0;
+        
+    }
+}
+```
+
+### Eulerian Properties in a Directed Graph
+<img src="assets/eulerian_in_directed_graphs.png">
+
+- Definitions remain the same
+- For detecting EP: 
+    - There should be exactly one node with condition: outdeg[node] - indeg[node] == 1; that will be our starting node
+    - There should be exactly one node with condition: indeg[node] - outdeg[node] == 1; that will be our ending node
+    - For all the rest nodes the condition should be outdeg[node] == indeg[node]
+
+- For detecting EC:
+    - All nodes will have equal outdeg and indeg, and any node can be starting or ending
+    - This graph will automatically be having EP
+
+### Finding the Eulerian Path - Hierholzer's Algorithm:
+- For finding this, we use an algorithm called `Hierholzer's Algorithm` which says:
+    - Form the adjancency list
+    - Find the starting node with the above condition (also choose a default in case the graph is fully Eulerian or has EC)
+    - Now use a modified version of DFS which includes the steps:
+        - Take the back node from adj vector of the traversing node, this will be our next node for dfs
+        - Pop the node from back (marking it visited)
+        - Run another dfs on the next node
+        - After all neighbors are traversed, push the traversing node in the EP vector
+        - reverse the Ep vector at last, this will be our desired eulerian path
+
+- LC: <a href="https://leetcode.com/problems/valid-arrangement-of-pairs/"> Valid Arrangement of Pairs (Finding EP) </a>
+```cpp
+class Solution {
+    void hierholzerDFS(int node, unordered_map<int, vector<int>>&adj, vector<int>&eulerianPath) {
+        while(!adj[node].empty()) {
+            int it = adj[node].back(); // access back
+            adj[node].pop_back(); // remove that node so not again accessed, visited concept
+            hierholzerDFS(it, adj, eulerianPath);
+        }
+        eulerianPath.push_back(node);
+    }
+public:
+    vector<vector<int>> validArrangement(vector<vector<int>>& pairs) {
+        // Treat this as a graph problem and pairs as directed graph so the order is right, also we do not change pairs
+        
+        // Hierholzer's Algorithm
+        // Finding and returning the Euler Path for this question
+
+        // For finding the start node of EP
+        // Building adj list and indeg, outdeg vectors
+
+        // Taking the start node that satisfies outdeg[node] - indeg[node] == 1; (this covers Eulerian Circuit as any node can be start, so the default node we take in the start becomes start as no node then follows outdeg[node] - indeg[node] == 1
+        
+        // Since there is no bound n, we use a map to build the adj list
+
+        unordered_map<int, vector<int>> adj;
+        unordered_map<int, int> indeg, outdeg;
+
+        for(auto i: pairs) {
+            int u = i[0];
+            int v = i[1];
+
+            adj[u].push_back(v);
+            indeg[v]++;
+            outdeg[u]++;
+        }
+
+        // Marking the default start node
+        int start = pairs[0][0];
+
+        // Finding the start node (for EP)
+
+        for(auto p: adj) {
+            int u = p.first;
+
+            if(outdeg[u] - indeg[u] == 1) {
+                start = u;
+                break;
+            }
+        }
+
+        // Now perform the Hierholzer's algorithm which is a modified DFS where we remove a node from adj after its traversal instead of using a visited array. Here we might even access a node multiple times and go throught it more than once, so the eulerian path vector where we will be storing the order might have a node multiple times which is required for the path
+
+        // Consider the example: 1,2; 1,3; 2,1;
+        // here the order of calls will be: dfs(1) -> dfs(2) -> dfs(1) -> dfs(3); then we return back by inserting 3, then 1, then 2, then 1; 1 comes twice right but its ideal as the EP will be: 1,2; 2,1; 1,3
+        
+        vector <int> eulerianPath;
+        hierholzerDFS(start, adj, eulerianPath);
+
+        reverse(eulerianPath.begin(), eulerianPath.end());
+        
+        vector<vector<int>> res;
+
+        for(int i = 0; i < eulerianPath.size() - 1; i++) {
+            res.push_back({eulerianPath[i], eulerianPath[i + 1]});
+        }
+
+        return res;
+    }
+};
+```
 ### 3rd July:
 
 ## Bellman Ford algo:
@@ -275,6 +594,7 @@ for(auto it: edges) {
 2. why is it not possible to detect negative weight cycles in bellman ford?
 
 - if the distance array is getting updated even after v - 1 iterations, then there is a negative weight cycle (see the code)
+- Found a good problem on this: https://www.geeksforgeeks.org/problems/shortest-path-with-at-most-k-nodes/1
 
 ## Floyd Warshall:
 
@@ -620,6 +940,8 @@ public:
     }
 };
 ```
+
+- A very good problem on Kosaraju Algorithm: <a href="https://www.geeksforgeeks.org/problems/kill-captain-america0228/1">Reachable Rooms</a> (See on GFG), see the solution there too
 
 ## Bridges in Graph
 

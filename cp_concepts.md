@@ -168,3 +168,59 @@ Theres a lot so I'd suggest you to watch these videos:
 - https://youtu.be/51RQaeEiVvQ?si=G0-zgGs8kp6RPAWw - explanation of mobius and usecases
 - https://youtu.be/2H65yrmM0wY?si=LSpao9dFuZ4QlYR - counting coprimes
 - https://youtu.be/k-hhka9LraI?si=iLJpjN38iDOPG7a7 - counting coprimes
+
+## Modular Arithmetic
+
+- **Mathematical mod** (used in Python): mod is always positive here. its never negative. Example if we have `-6 mod 10` then mathematical mod would be  4, (10 (nearest multiple) - 6). 
+
+- **Programmatic mod** (in C++ and JS): mod can be negative. The trick is calculate the remainder and add the sign of the dividend to the remainder. Example, `-6 mod 10`, normal 6 mod 10 is 6, so this is -6. 
+
+
+- **Addition**: for both mathm and progm mods, `(a + b) % m = (a % m + b % m) % m`
+- **Multiplication**: for both cases: `(a * b) % m = (a % m * b % m) % m`
+
+- **Subtraction**: This is interesting. 
+    - For mathematical mod, the relation: `(a - b) % m = (a % m - b % m) % m` follows as a % m is always positive. Even if the expression inside brackets turn negative, the outer mod makes it positive. (so in python u can normally use this)
+    - For programmatic mod (in c++, js etc) the relation becomes: `(a - b) % m = (a % m - b % m + m) % m`, add `m` at last to make it positive and then whole mod is taken
+
+- **Division**: This requires further knowledge of **_Modular Multiplicative Inverse (MMI)_**: `(a / b) % m` can be written as `(a % m * (b inverse) % m) % m` as `(a / b) is same as (a * b_inverse)`. So (b_inverse) % m is the moular multiplicative inverse here. For formal definition, if `(a * b) % m = 1`, then `b` is said to be the modular multiplicative inverse of `a` for given `m`. 
+    - For MMI of a number to exist, the number and the mod (here m) must be coprimes, so choose an `a` that is not a multiple of `m`, if it is then choose a different `m`. This wont be causing a problem in daily problems as m is always `10 power 9 + 7` and no number in the sequence would be greater than this, hence not a multiple. 
+
+    - **For calculating MMI, there are two approaches**:
+        - First is calculating the multiplicative inverse using the formal definition relation. Loop over each possible number (say `i`) till `m`, and keep checking if (a % i) == 1. This approach would take linear time and calculating MMI in linear time will always cause a TLE.
+
+        - Second is by using **_Fermat's Little Theorem_**. This says that for a prime `m` and `a and m are coprimes`, `A power m - 1 is congruent to 1 mod m`. i.e:
+            $$a^{m-1} \equiv 1 \pmod m$$
+            Example: Take m = 7 and a = 2, then 2 power 6 = 64, 64 mod 7 gives 1 :D
+            - Further, multiply $a^{-1}$ both sides:
+            $$a^{m-1} \equiv 1 \pmod m$$
+            $$a^{m-1} \cdot a^{-1} \equiv a^{-1} \pmod m$$
+            $$\boxed{a^{m-2} \equiv a^{-1} \pmod m}$$
+            - This tells us that $a^{m-2}$ is our required MMI. So `(a / b) % m` can be written as `(a * binverse) % m)` which is `(a % m * power(b, m - 2) % m) % m`
+
+            - Now, we need something that calculates power, using modular exponentiation explained above, we can easily calculate this inverse in $O(log(m))$ time. 
+
+- A very good problem to practice Modular Arithmetic is Nth Product Sequence: GFG: https://www.geeksforgeeks.org/problems/nth-term-in-product-of-previous-k-terms-series/1. This also teaches us that:
+    - always place 1ll in the start so that entire multiplication can be converted to long long and then do % m
+    - and during long long do not do product of more than 2 elements at a go, instead split pro = `(1ll * a * b * c) % m` to `temp = (1ll * a * b) % m` and then `pro = (1ll * temp * c) % m`.
+
+- Related modular exponentiation code:
+```cpp
+ int modexp(int fr, int m) {
+    int a = fr;
+    int b = m - 2;
+    int res = 1;
+    while(b) {
+        if(b & 1) {
+            res = (1ll * res * a) % m;
+        }
+        
+        a = (1ll * a * a) % m;
+        b >>= 1;
+    }
+    
+    return res;
+}
+```
+
+

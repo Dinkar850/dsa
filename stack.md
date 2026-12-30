@@ -33,3 +33,50 @@ vector<int> nextGreaterElement(vector<int> &arr){
 - beautiful demonstration of use of NSE and PSE to calculate subarrays having minimum element as arr[i]
 - for arr[i], total subarrays having minimum element as arr[i] are `(i - PSE[i]) * (NSE[i] - i)`
 - reason: https://discuss.geeksforgeeks.org/comment/28ae4e63-ac77-4256-b2be-fcf81cc4c71a/practice
+- Follow up problem: **Sum of subarray ranges** - there is a condition that would help which is, the diffrence of max min in each subarray can be retold as (sum of subarray maximums) -  (sum of subarray minimums) at each ith position. Here's the link to the problem: https://leetcode.com/problems/sum-of-subarray-ranges/
+
+```cpp
+// Sum of subarray ranges, its a combination of sum of subarray minmums: (i - PSE[i]) * (NSE[i] - i) * arr[i]  and sum of subarray maximums: (i - pge[i]) * (nge[i] - i) * arr[i]
+class Solution {
+public:
+    long long subArrayRanges(vector<int>& nums) {
+        stack<int> lst, gst;
+        int n= arr.size();
+        vector<int> ple(n), pge(n);
+
+        for(int i = 0; i < n; i++) {
+            while(!lst.empty() && arr[i] < arr[lst.top()]) lst.pop();
+            while(!gst.empty() && arr[i] > arr[gst.top()]) gst.pop();
+            ple[i] = lst.empty() ? -1 : lst.top();
+            pge[i] = gst.empty() ? -1 : gst.top();
+            lst.push(i);
+            gst.push(i);
+        }
+
+        long long res = 0;
+        lst = {};
+        gst = {};
+
+        for(int i = n - 1; i >= 0; i--) {
+            while(!lst.empty() && arr[i] <= arr[lst.top()]) lst.pop();
+            while(!gst.empty() && arr[i] >= arr[gst.top()]) gst.pop();
+            
+            int ll = ple[i];
+            int gl = pge[i];
+
+            int lr = lst.empty() ? n : lst.top();
+            int gr = gst.empty() ? n : gst.top();
+
+            long long smin = (long long)(i - ll) * (lr - i) * arr[i];
+            long long smax = (long long)(i - gl) * (gr - i) * arr[i];
+            res += (smax - smin);
+            
+            lst.push(i);
+            gst.push(i);
+        }
+
+        return res;
+    }
+};
+
+```

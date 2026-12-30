@@ -441,6 +441,12 @@ public:
 ## Max min height -> GFG practice
 
 - Lambda functions: `[capture](parameters){body}`;
+    - [x]	Capture x by value
+    - [&x]	Capture x by reference
+    - [=]	Capture used outside variables by value
+    - [&]	Capture used outside variables by reference
+    - [x, &y]	Capture x by value and y by reference
+    - []	Capture nothing
 - line sweep + BS + Prefix Sum
 - for a given height, check if flowers can reach to that height in the given number of days, if yes search for larger height otherwise search for lower height
 - so in heights do a BS, with range = min_height to min_height + k + 1 (max height it can reach)
