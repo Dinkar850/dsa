@@ -224,3 +224,50 @@ Theres a lot so I'd suggest you to watch these videos:
 ```
 
 
+## Policy Based Data Structure (PBDS)
+
+- Generally in an ordered set too, if you have an index as idx and you want to take out the index-th element from the set, you would initiate an iterator, advance those many steps. This would take you O(idx) time and if successively done then would push your time taken a lot. 
+- For utilising everything of a set and also accessing the idx-th element in logarithmic time, use a policy based data structure. Use `find_by_order(index)` method (just like array) and it would give you a pointer which you can dereference to get the element. Phenomenal !!!
+- It can be used as a replacement to Fenwick or Segment Trees where needed
+- Read more about it here: https://www.geeksforgeeks.org/cpp/ordered-set-gnu-c-pbds/
+- Related problem: https://www.geeksforgeeks.org/problems/card-rotation5834/1. Another thing learnt here is saving actual rotation using a set data structure to calculate the required index. Supports queue like operation without actually having to do it!!!
+
+```cpp
+
+// Common file
+#include <ext/pb_ds/assoc_container.hpp>     
+
+
+
+// Including tree_order_statistics_node_update
+#include <ext/pb_ds/tree_policy.hpp>  
+using namespace __gnu_pbds;
+
+#define ordered_set tree<int, null_type,less<int>, rb_tree_tag,tree_order_statistics_node_update>
+
+class Solution {
+  public:
+    vector<int> rotation(int n) {
+        // code here
+        ordered_set st;
+        
+        for(int i = 0; i < n; i++) {
+            st.insert(i);
+        }
+        
+        vector<int> ans(n, -1);
+        
+        int start = 0;
+        for(int k = 1; k <= n; k++) {
+            int target = (start + k) % st.size();
+            auto it = st.find_by_order(target);
+            ans[*it] = k;
+            st.erase(it);
+            if(!st.empty()) start = target % st.size();
+            
+        }
+        
+        return ans;
+    }
+};
+```

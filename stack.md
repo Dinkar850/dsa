@@ -80,3 +80,4 @@ public:
 };
 
 ```
+- The above problems give us a very useful pattern of exploring all possible left elements of the element * all possible right elements of the element in case we are asked to find all subarrays / substrings having an occurrence of that element. Similar problem we have is: https://leetcode.com/problems/total-appeal-of-a-string/?envType=daily-question&envId=2026-12-23 (not using a stack but possible left * possible right giving all subarrays including the ith element)

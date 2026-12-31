@@ -38,6 +38,7 @@
 ## DP + Bitmasking
 
 - when there are a lot of dimensions needed to represent a dp state, bitmasking helps us to identify the state uniquely
+- You can check constraints as well, if nodes or elements or size is near about 20-32; its generally a bit masking dp optimisation question
 - dp[i][state] can be defined uniquely
 - state is the bitmask of picking or not picking where picking = 1, non picking = 0
 - using bit operations and manipulations one can find out the state, or value

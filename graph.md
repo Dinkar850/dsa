@@ -141,6 +141,14 @@ public:
 };
 ```
 
+- Another very very good problem: https://leetcode.com/problems/maximum-profit-from-valid-topological-order-in-dag/. Concepts learned from this problem:
+    - First greedy failed due to presence of multiple components, learned if multiple components are present their nodes can be anywhere in between the topo sort of initial components, its just the nodes of one component must be before their children of same component, thats it. Another component's nodes can be mixed.
+    - Next was number of nodes around 22, denoting we could use dp + bitmask to explore all nodes that are unvisited + indegree 0, so visited array was made as a bitmask and marked visited using `or` operation, checked visited using `and` operation.
+    - Indegree can be checked beautifully using visited array: 
+        - Create another indegree as a vector. The vector stores bitmask for each node representing the node with an edge to it as 1 and rest as 0. To check whether the node is visited or not, just do (bitmask of node & visited mask == bitmask of node). If that is true means all its neighbours that had an incoming edge to this node have been visited and its indegree is- 0. This way we do not need to that redundant process as our indegree vector remains constant, only checked by the visited array. BEAUTIFUL. Hence with one dynamic visited array state (converted to mask) we could do everything.
+    - Pls see the solution if you do  not understand
+
+
 ## Bipartite Graph
 
 ```cpp
